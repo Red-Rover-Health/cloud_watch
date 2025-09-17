@@ -1,11 +1,13 @@
 defmodule CloudWatch.Mixfile do
   use Mix.Project
 
+  @version "0.4.2"
+
   def project do
     [
       app: :cloud_watch,
-      version: "0.4.2",
-      elixir: "~> 1.6",
+      version: @version,
+      elixir: "~> 1.14",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -26,6 +28,9 @@ defmodule CloudWatch.Mixfile do
 
       Code.ensure_loaded?(ExAws) ->
         [extra_applications: [:logger, :ex_aws]]
+
+      true ->
+        [extra_applications: [:logger]]
     end
   end
 
@@ -34,26 +39,21 @@ defmodule CloudWatch.Mixfile do
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
-  # Dependencies can be Hex packages:
-  #
-  #   {:mydep, "~> 0.3.0"}
-  #
-  # Or git/path repositories:
-  #
-  #   {:mydep, git: "https://github.com/elixir-lang/mydep.git", tag: "0.1.0"}
-  #
-  # Type "mix help deps" for more examples and options
+
   defp deps do
     [
-      {:aws, "<= 0.7.0 or ~> 0.8", optional: true},
+      # Static code analysis
+      {:credo, ">= 0.0.0", only: [:dev, :test], runtime: false},
+
+      {:aws, "~> 1.0.9", optional: true},
       # Include mime for ex_aws; mime 2.x requires Elixir ~> 1.10
-      {:mime, "<= 1.2.0 or ~> 2.0", optional: true},
+      {:mime, "~> 2.0", optional: true},
       {:ex_aws, "~> 2.2", optional: true},
-      {:httpoison, ">= 0.11.1"},
-      {:telemetry, "<= 0.4.3 or ~> 1.0"},
-      {:credo, "~> 1.4.0", only: :dev},
+      {:httpoison, ">= 2.2.3"},
+      {:telemetry, "~> 1.3.0"},
+
       {:mock, "~> 0.3.5", only: :test},
-      {:ex_doc, "~> 0.22", only: :dev, runtime: false}
+      {:ex_doc, "~> 0.38.4", only: :dev, runtime: false}
     ]
   end
 
